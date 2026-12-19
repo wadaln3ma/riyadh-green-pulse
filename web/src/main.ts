@@ -38,7 +38,9 @@ async function main() {
   const gcChange = last.greenCover - first.greenCover;
   const gapLast = last.lstBare - last.lstGreen;
   const gapAll = meta.city.reduce((s, c) => s + (c.lstBare - c.lstGreen), 0) / meta.city.length;
-  const lstChange = last.lstMean - first.lstMean;
+  const growth = first.greenCover > 0 ? last.greenCover / first.greenCover - 1 : 0;
+  const coolerEvery = meta.city.every(c => c.lstGreen < c.lstBare);
+  const lstLo = Math.min(...meta.city.map(c => c.lstMean)), lstHi = Math.max(...meta.city.map(c => c.lstMean));
   $('#headline').textContent = Math.abs(gcChange) < 0.001
     ? `Riyadh's green cover has held steady since ${y0}`
     : `Riyadh's green cover ${gcChange > 0 ? 'grew' : 'shrank'} from ${pct(first.greenCover)} to ${pct(last.greenCover)} of the city since ${y0}`;
@@ -46,7 +48,7 @@ async function main() {
   $('#figs').innerHTML = [
     ['Green cover', `${pct(last.greenCover)}<small>${signed(gcChange * 100, 1)} points since ${y0}</small>`],
     ['Green ground vs bare', `${gapLast.toFixed(1)} °C cooler<small>summer ${y1} surface temperature</small>`],
-    ['City surface, summer', `${signed(lstChange, 1, ' °C')}<small>average, ${y0} to ${y1}</small>`],
+    ['Green ground', `${signed(growth * 100, 0, '%')}<small>more of it than in ${y0}</small>`],
   ].map(([k, v]) => `<div><dt>${k}</dt><dd class="mono">${v}</dd></div>`).join('');
 
   $('#h-green').textContent = gcChange >= 0 ? `Green cover rose in ${Y.length} summers` : `Green cover fell over ${Y.length} summers`;
@@ -54,7 +56,8 @@ async function main() {
   const maxGc = Math.max(...meta.city.map(c => c.greenCover));
   $('#bars').innerHTML = meta.city.map((c, i) => `<div class="bar${i === meta.city.length - 1 ? ' last' : ''}"><span>${c.year}</span><i style="width:${(c.greenCover / maxGc) * 100}%"></i><b>${pct(c.greenCover)}</b></div>`).join('');
 
-  $('#p-heat').innerHTML = `Across ${Y.length} summers, irrigated green ground averaged <b>${gapAll.toFixed(1)} °C cooler</b> than bare ground at the time Landsat passes. The city-wide average surface temperature moved <b>${signed(meta.trend.lstPerYear * 10, 1, ' °C')} a decade</b>.`;
+  $('#h-heat').textContent = coolerEvery ? `Green ground was cooler in every one of ${Y.length} summers` : 'Green ground usually runs cooler';
+  $('#p-heat').innerHTML = `Irrigated green ground averaged <b>${gapAll.toFixed(1)} °C cooler</b> than bare ground when Landsat passes in the late morning. The city as a whole swings with each year's weather, from ${lstLo.toFixed(1)} to ${lstHi.toFixed(1)} °C on average, so the steady signal is the gap, not the yearly average.`;
   drawHeat(meta.city);
 
   $('#thr').textContent = String(meta.greenThreshold);
