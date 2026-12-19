@@ -1,0 +1,10 @@
+numpy>=2.0
+xarray>=2024.6
+pystac-client>=0.8
+planetary-computer>=1.0
+odc-stac>=0.3.10
+rasterio>=1.4
+pyproj>=3.6
+pillow>=10.4
+requests>=2.32
+pytest>=8.0
