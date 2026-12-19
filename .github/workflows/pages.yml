@@ -1,0 +1,32 @@
+# Builds the story site with the committed data and publishes it to GitHub Pages.
+name: pages
+on:
+  push: { branches: [main], paths: ['web/**', '.github/workflows/pages.yml'] }
+  workflow_run: { workflows: [pipeline], types: [completed] }   # the data commit is made by a bot, which doesn't trigger push
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Data must exist
+        run: |
+          test -f public/data/meta.json || { echo "No data yet. Run the pipeline workflow first."; exit 1; }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web/dist }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

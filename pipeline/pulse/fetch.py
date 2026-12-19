@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from collections import defaultdict
 from dataclasses import dataclass
 
@@ -13,6 +14,10 @@ import pystac_client
 from . import core
 
 log = logging.getLogger("pulse")
+
+# Cloud storage occasionally drops a request; retry before giving up on a file.
+os.environ.setdefault("GDAL_HTTP_MAX_RETRY", "5")
+os.environ.setdefault("GDAL_HTTP_RETRY_DELAY", "3")
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1"
 
 
@@ -50,7 +55,8 @@ def sentinel2_ndvi(cat, grid: Grid, year: int, max_days: int = 12):
     items, days = best_days(items, max_days)
     offsets = {d: max(core.baseline_offset(i.properties.get("s2:processing_baseline")) for i in its) for d, its in days.items()}
     ds = odc.stac.load(items, bands=["B04", "B08", "SCL"], bbox=grid.bbox, crs=grid.crs, resolution=grid.resolution,
-                       groupby="solar_day", resampling={"*": "average", "SCL": "nearest"}).load()
+                       groupby="solar_day", resampling={"*": "average", "SCL": "nearest"},
+                       fail_on_error=False).load()  # a file that still fails reads as no data, which the masks drop
     stack = []
     for t in range(ds.sizes["time"]):
         day = ds.time.values[t].astype("datetime64[D]").item()
@@ -69,7 +75,8 @@ def landsat_lst(cat, grid: Grid, year: int, max_scenes: int = 14):
         raise RuntimeError(f"No Landsat scenes for summer {year}")
     items, _ = best_days(items, max_scenes)
     ds = odc.stac.load(items, bands=["lwir11", "qa_pixel"], bbox=grid.bbox, crs=grid.crs, resolution=grid.resolution,
-                       groupby="solar_day", resampling={"lwir11": "bilinear", "qa_pixel": "nearest"}).load()
+                       groupby="solar_day", resampling={"lwir11": "bilinear", "qa_pixel": "nearest"},
+                       fail_on_error=False).load()
     stack = []
     for t in range(ds.sizes["time"]):
         c = core.landsat_celsius(ds.lwir11.values[t])

@@ -1,0 +1,70 @@
+#demo { background: #fff3cd; color: #614a00; text-align: center; padding: 10px 16px; font-size: 15px }
+
+.hero { background: var(--deep); color: #f3f7ef; padding: clamp(36px, 6vw, 72px) 0 clamp(26px, 4vw, 44px) }
+.kicker { color: #8bd17c; font-weight: 700; letter-spacing: .02em }
+.hero h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.06; font-weight: 800; margin-top: 8px; max-width: 20ch; text-wrap: balance }
+.dek { font-size: clamp(17px, 2vw, 21px); color: #c9d8c8; margin-top: 14px; max-width: 54ch }
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 28px; margin-top: 30px }
+.figs div { border-top: 2px solid #2f6b45; padding-top: 10px }
+.figs dt { color: #b7cbb6; font-size: 15px }
+.figs dd { font-size: clamp(28px, 4vw, 44px); font-weight: 800; line-height: 1.1; color: #fff }
+.figs dd small { display: block; font-size: 15px; font-weight: 500; color: #b7cbb6 }
+@media (max-width: 700px) { .figs { grid-template-columns: minmax(0, 1fr) } }
+
+.mapband { background: var(--sand); padding: 18px 0 14px }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-bottom: 12px }
+.seg { display: flex; background: #fff; border-radius: 12px; padding: 4px; gap: 2px; box-shadow: 0 1px 2px #0001 }
+.seg button { border: 0; background: none; color: var(--ink); font-weight: 650; min-height: 42px; padding: 0 14px; border-radius: 9px; cursor: pointer }
+.seg button[aria-pressed=true] { background: var(--deep); color: #fff }
+.years { display: flex; gap: 14px; flex-wrap: wrap }
+.years label { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15px }
+.years select { min-height: 42px; border: 2px solid var(--line); border-radius: 10px; padding: 0 10px; background: #fff; font-size: 16px }
+.maps { position: relative; height: min(68vh, 640px); min-height: 380px; margin: 0 auto; max-width: 1400px; overflow: hidden; background: #ece9e2 }
+.map { position: absolute; inset: 0 }
+#mapR { clip-path: inset(0 0 0 50%) }
+#handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 44px; margin-left: -22px; cursor: ew-resize; z-index: 3; touch-action: none; display: flex; align-items: center; justify-content: center }
+#handle::before { content: ''; position: absolute; top: 0; bottom: 0; left: 21px; width: 3px; background: #fff; box-shadow: 0 0 6px #0005 }
+#handle span { position: relative; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px #0004 }
+#handle span::before, #handle span::after { content: ''; position: absolute; top: 14px; border: 6px solid transparent }
+#handle span::before { left: 4px; border-right-color: var(--deep) }
+#handle span::after { right: 4px; border-left-color: var(--deep) }
+.tag { position: absolute; top: 12px; z-index: 2; background: #fffe; padding: 4px 12px; border-radius: 99px; font-weight: 800; font-size: 18px; pointer-events: none }
+.tag.left { left: 12px } .tag.right { right: 56px }
+.nomap { position: absolute; inset: 20px; display: grid; place-items: center; text-align: center; color: var(--soft); z-index: 4 }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 14px; color: var(--soft); margin-top: 12px }
+.ramp { height: 12px; width: min(320px, 60vw); border-radius: 6px }
+.legend b { color: var(--ink) }
+.popup { font: 14px/1.45 system-ui, sans-serif; color: var(--ink) }
+.popup b { display: block; font-size: 15px }
+
+.block { padding: clamp(36px, 5vw, 60px) 0; border-bottom: 1px solid var(--line) }
+.block h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1; font-weight: 800; text-wrap: balance }
+.lead { font-size: 19px; color: var(--soft); max-width: 64ch; margin-top: 10px }
+.lead b { color: var(--ink) }
+
+.bars { display: grid; gap: 6px; margin-top: 26px; max-width: 820px }
+.bar { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) 4.6em; align-items: center; gap: 12px; font-variant-numeric: tabular-nums }
+.bar i { display: block; height: 26px; background: #9fd18f; border-radius: 4px }
+.bar.last i { background: var(--leaf) }
+.bar b { text-align: right }
+
+.chart { margin-top: 24px }
+.chart svg { width: 100%; height: 300px; display: block }
+.chart text { font: 13px system-ui, sans-serif; fill: var(--soft) }
+.chart figcaption { font-size: 14px; color: var(--soft); display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; margin-top: 6px }
+.k { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: -10px }
+.k.bare { background: var(--heat) } .k.green { background: var(--leaf) } .k.city { background: #9aa39b }
+
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; margin-top: 24px }
+@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr) } }
+.cols h3 { font-size: 20px; margin-bottom: 8px }
+.rank li { border-top: 1px solid var(--line) }
+.rank button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; background: none; border: 0; text-align: left; padding: 11px 4px; cursor: pointer; color: var(--ink); min-height: 44px }
+.rank button:hover { background: var(--sand) }
+.rank small { color: var(--soft); display: block; font-size: 14px }
+.rank .up { color: var(--leaf); font-weight: 800; font-variant-numeric: tabular-nums }
+.rank .hot { color: var(--heat); font-weight: 800; font-variant-numeric: tabular-nums }
+.method p { color: var(--soft); font-size: 16px }
+.method .src { margin-top: 28px; font-size: 14px }
+
+footer { padding: 28px 0 40px; color: var(--soft); font-size: 15px }

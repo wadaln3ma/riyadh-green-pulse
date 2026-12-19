@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riyadh Green Pulse</title>
+<meta name="claude:search" content="A data story about how Riyadh's green cover and summer surface heat changed since 2017, measured from Sentinel-2 and Landsat satellite imagery. A before-and-after swipe map, yearly charts and the districts that greened or warmed most. Also known as an urban greening map, NDVI change map, land surface temperature story.">
+<meta name="description" content="How Riyadh's green cover and summer surface heat have changed since 2017, measured from Sentinel-2 and Landsat imagery.">
+<meta property="og:title" content="Riyadh Green Pulse">
+<meta property="og:description" content="How Riyadh's green cover and summer surface heat have changed since 2017, measured from space.">
+<meta name="theme-color" content="#123d26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23123d26'/%3E%3Cpath d='M32 52C18 44 14 30 32 12c18 18 14 32 0 40z' fill='%238bd17c'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--ink:#14261b;--soft:#5d6b60;--line:#dfe3d8;--sand:#f4efe3;--leaf:#1f7a3f;--deep:#123d26;--heat:#d4442a;--bg:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
+a{color:var(--leaf);text-underline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.mono{font-variant-numeric:tabular-nums}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="demo" hidden>Sample data only: the real satellite results are still being processed.</div>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Riyadh Green Pulse</p>
+    <h1 id="headline">How Riyadh's green cover and summer heat have changed since 2017</h1>
+    <p class="dek" id="dek">Measured from space, summer by summer, with Sentinel-2 and Landsat satellite imagery.</p>
+    <dl class="figs" id="figs"></dl>
+  </div>
+</header>
+
+<section class="mapband" aria-label="Compare map">
+  <div class="wrap controls">
+    <div class="seg" role="group" aria-label="Map layer">
+      <button data-layer="ndvi" aria-pressed="true">Vegetation</button>
+      <button data-layer="lst" aria-pressed="false">Surface heat</button>
+      <button data-layer="change" aria-pressed="false">Change</button>
+    </div>
+    <div class="years" id="years">
+      <label>Left <select id="yl"></select></label>
+      <label>Right <select id="yr"></select></label>
+    </div>
+  </div>
+  <div class="maps" id="maps">
+    <div id="mapL" class="map"></div>
+    <div id="mapR" class="map"></div>
+    <div id="handle" role="slider" tabindex="0" aria-label="Swipe between the two years" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
+    <span class="tag left" id="tagL"></span><span class="tag right" id="tagR"></span>
+  </div>
+  <div class="wrap legend" id="legend"></div>
+</section>
+
+<main class="wrap">
+  <section class="block">
+    <h2 id="h-green">Green cover</h2>
+    <p class="lead" id="p-green"></p>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section class="block">
+    <h2 id="h-heat">Green ground runs cooler</h2>
+    <p class="lead" id="p-heat"></p>
+    <figure class="chart"><svg id="heat" role="img" aria-label="Summer surface temperature of green and bare ground by year"></svg>
+      <figcaption><span class="k bare"></span>Bare ground <span class="k green"></span>Green ground <span class="k city"></span>City average</figcaption></figure>
+  </section>
+
+  <section class="block">
+    <h2>Where it changed most</h2>
+    <p class="lead" id="p-cells"></p>
+    <div class="cols">
+      <div><h3>Greened most</h3><ol class="rank" id="rank-green"></ol></div>
+      <div><h3>Warmed most</h3><ol class="rank" id="rank-heat"></ol></div>
+    </div>
+  </section>
+
+  <section class="block method">
+    <h2>How it's measured</h2>
+    <div class="cols">
+      <div>
+        <h3>Vegetation</h3>
+        <p>Sentinel-2 Level-2A imagery at 10 m, combined into 30 m cells. For each summer (June to August), the clearest days are kept, clouds and shadows are masked with the scene classification layer, and the median NDVI is taken. In Riyadh's summer only irrigated plants stay green, so NDVI above <span id="thr"></span> counts as green cover. Products from January 2022 carry a +1000 offset, which is removed so the years compare fairly.</p>
+      </div>
+      <div>
+        <h3>Surface heat</h3>
+        <p>Landsat 8 and 9 Collection 2 surface temperature, cloud-masked with the QA band, median over the same summer months. This is the temperature of the ground at about 10:30 in the morning, not the air temperature, and it is hotter than the weather report.</p>
+      </div>
+      <div>
+        <h3>Fair comparisons</h3>
+        <p>Every statistic uses only pixels seen clearly in all years, so missing data never looks like change. Districts are <span id="cellkm"></span> km grid cells named after the nearest OpenStreetMap neighbourhood.</p>
+      </div>
+      <div>
+        <h3>Limits</h3>
+        <p>A 30 m cell mixes trees, roads and roofs, so small planting shows up as a modest rise. Construction, new paving and dust also move the numbers. Treat cell rankings as places to look, not verdicts.</p>
+      </div>
+    </div>
+    <p class="src">Data: Copernicus Sentinel-2 (ESA) and Landsat 8–9 (USGS/NASA) via Microsoft Planetary Computer; neighbourhood names © OpenStreetMap contributors; base map OpenFreeMap. Processed with Python (pystac, odc-stac, NumPy) in GitHub Actions. <span id="gen"></span></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Made by <a href="https://wadaln3ma.github.io">Abdulrahman Hamad</a>, surveying engineer · <a href="https://github.com/wadaln3ma/riyadh-green-pulse">Code and data</a></div>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

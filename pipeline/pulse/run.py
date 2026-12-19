@@ -87,7 +87,7 @@ def synthetic(years, shape=(1400, 1350), seed=7):
     return ndvi, lst
 
 
-def build(years: list[int], out: Path, demo: bool):
+def build(years: list[int], out: Path, demo: bool, cache: Path | None = None):
     out.mkdir(parents=True, exist_ok=True)
     ndvi, lst, counts = {}, {}, {}
     if demo:
@@ -101,10 +101,20 @@ def build(years: list[int], out: Path, demo: bool):
         from .fetch import Grid, catalog, landsat_lst, sentinel2_ndvi
         grid, cat = Grid(BBOX), catalog()
         for y in years:
+            f = cache / f"{y}.npz" if cache else None
+            if f and f.exists():  # a year already processed by an earlier run
+                z = np.load(f)
+                ndvi[y], lst[y], counts[y] = z["ndvi"], z["lst"], tuple(int(v) for v in z["counts"])
+                bounds, crs = tuple(float(v) for v in z["bounds"]), str(z["crs"])
+                log.info("Year %s from cache", y)
+                continue
             ndvi[y], geobox, n_days = sentinel2_ndvi(cat, grid, y)
             lst[y], n_scenes = landsat_lst(cat, grid, y)
             counts[y] = (n_days, n_scenes)
-        bounds, crs = tuple(geobox.boundingbox), str(geobox.crs)
+            bounds, crs = tuple(geobox.boundingbox), str(geobox.crs)
+            if f:
+                f.parent.mkdir(parents=True, exist_ok=True)
+                np.savez_compressed(f, ndvi=ndvi[y], lst=lst[y], counts=np.array(counts[y]), bounds=np.array(bounds), crs=np.array(crs))
         places = place_names(BBOX)
 
     # Compare like with like: only pixels seen clearly in every year.
@@ -170,10 +180,11 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--years", default=f"2017-{dt.date.today().year - (dt.date.today().month < 9)}")
     p.add_argument("--demo", action="store_true")
+    p.add_argument("--cache", type=Path, help="keep each processed year here, so reruns skip it")
     a = p.parse_args()
     lo, _, hi = a.years.partition("-")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-    build(list(range(int(lo), int(hi or lo) + 1)), a.out, a.demo)
+    build(list(range(int(lo), int(hi or lo) + 1)), a.out, a.demo, a.cache)
 
 
 if __name__ == "__main__":
